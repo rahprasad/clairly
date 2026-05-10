@@ -1,0 +1,778 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Clairly · Practice Coach</title>
+<style>
+  :root {
+    --bg: rgba(15, 17, 22, 0.92);
+    --surface: rgba(28, 32, 40, 0.85);
+    --border: rgba(255, 255, 255, 0.08);
+    --text: #f1f3f7;
+    --muted: #8a93a3;
+    --accent: #7cf0c8;
+    --warn: #f7b955;
+    --danger: #ff8a8a;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    height: 100%;
+    background: transparent;
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Inter", system-ui, sans-serif;
+    font-size: 13px;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
+  body {
+    background: var(--bg);
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+    border-radius: 14px;
+    border: 1px solid var(--border);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .drag {
+    -webkit-app-region: drag;
+    padding: 10px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--border);
+    background: rgba(0, 0, 0, 0.2);
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+  }
+
+  .brand .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--muted);
+    box-shadow: 0 0 0 0 rgba(124, 240, 200, 0.6);
+    transition: background 0.2s ease;
+  }
+
+  .brand.live .dot {
+    background: var(--accent);
+    animation: pulse 1.6s infinite;
+  }
+
+  @keyframes pulse {
+    0%   { box-shadow: 0 0 0 0 rgba(124, 240, 200, 0.6); }
+    70%  { box-shadow: 0 0 0 10px rgba(124, 240, 200, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(124, 240, 200, 0); }
+  }
+
+  .badge {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--muted);
+    -webkit-app-region: no-drag;
+  }
+
+  .modes {
+    display: flex;
+    padding: 8px 14px 0;
+    gap: 6px;
+    -webkit-app-region: no-drag;
+  }
+
+  .mode-tab {
+    flex: 1;
+    padding: 6px 8px;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    background: transparent;
+    color: var(--muted);
+    border: 1px solid transparent;
+    border-radius: 6px;
+    cursor: pointer;
+  }
+  .mode-tab.active {
+    color: var(--text);
+    background: var(--surface);
+    border-color: var(--border);
+  }
+
+  .controls {
+    padding: 10px 14px;
+    display: flex;
+    gap: 8px;
+    border-bottom: 1px solid var(--border);
+    -webkit-app-region: no-drag;
+  }
+
+  .preview-wrap {
+    padding: 0 14px 10px;
+    -webkit-app-region: no-drag;
+  }
+  .preview-wrap video {
+    width: 100%;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: #000;
+    display: block;
+    max-height: 130px;
+    object-fit: contain;
+  }
+  .preview-empty {
+    padding: 14px;
+    text-align: center;
+    color: var(--muted);
+    font-size: 11px;
+    border: 1px dashed var(--border);
+    border-radius: 8px;
+  }
+
+  button {
+    flex: 1;
+    padding: 8px 10px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s ease, transform 0.05s ease;
+  }
+
+  button:hover { background: rgba(255, 255, 255, 0.06); }
+  button:active { transform: translateY(1px); }
+  button.primary { background: var(--accent); color: #0c1018; border-color: transparent; }
+  button.primary:hover { background: #92f5d4; }
+  button.danger { background: rgba(255, 138, 138, 0.18); color: var(--danger); }
+
+  .meter {
+    height: 4px;
+    background: rgba(255, 255, 255, 0.06);
+    margin: 0 14px 10px;
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  .meter > div {
+    height: 100%;
+    width: 0%;
+    background: var(--accent);
+    transition: width 0.1s linear;
+  }
+
+  .body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 12px 14px 14px;
+    -webkit-app-region: no-drag;
+    user-select: text;
+  }
+
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+
+  .stat {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 10px;
+    text-align: center;
+  }
+  .stat .label { color: var(--muted); font-size: 10px; text-transform: uppercase; letter-spacing: 0.08em; }
+  .stat .value { font-size: 18px; font-weight: 700; margin-top: 2px; }
+  .stat.warn .value { color: var(--warn); }
+  .stat.bad .value { color: var(--danger); }
+  .stat.good .value { color: var(--accent); }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 12px;
+    margin-bottom: 10px;
+  }
+
+  .card .head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 6px;
+  }
+
+  .tag {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    padding: 2px 6px;
+    border-radius: 4px;
+    background: rgba(124, 240, 200, 0.12);
+    color: var(--accent);
+  }
+  .tag.warn { background: rgba(247, 185, 85, 0.14); color: var(--warn); }
+  .tag.bad  { background: rgba(255, 138, 138, 0.14); color: var(--danger); }
+
+  .card p { line-height: 1.45; color: var(--text); }
+  .muted { color: var(--muted); }
+
+  .evidence {
+    margin-top: 8px;
+    padding: 8px 10px;
+    background: rgba(124, 240, 200, 0.06);
+    border: 1px solid rgba(124, 240, 200, 0.18);
+    border-radius: 8px;
+  }
+  .evidence .ev-head {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--accent);
+    margin-bottom: 4px;
+  }
+  .evidence .ev-answer { font-size: 12px; line-height: 1.4; margin-bottom: 6px; }
+  .evidence .ev-source {
+    display: block;
+    font-size: 11px;
+    color: var(--muted);
+    text-decoration: none;
+    margin-top: 4px;
+    border-left: 2px solid rgba(124, 240, 200, 0.3);
+    padding-left: 6px;
+  }
+  .evidence .ev-source:hover { color: var(--accent); }
+  .evidence .ev-source strong { color: var(--text); display: block; margin-bottom: 2px; }
+
+  .transcript {
+    font-size: 12px;
+    color: var(--muted);
+    background: rgba(0, 0, 0, 0.25);
+    border-radius: 8px;
+    padding: 8px 10px;
+    max-height: 90px;
+    overflow-y: auto;
+    margin-top: 8px;
+    line-height: 1.4;
+  }
+
+  .footer {
+    padding: 6px 14px;
+    font-size: 10px;
+    color: var(--muted);
+    border-top: 1px solid var(--border);
+    text-align: center;
+  }
+
+  /* hidden-from-screenshare watermark */
+  .invisible-badge {
+    color: var(--accent);
+    font-weight: 600;
+    letter-spacing: 0.04em;
+  }
+</style>
+</head>
+<body>
+  <div class="drag">
+    <div class="brand" id="brand">
+      <span class="dot"></span>
+      <span>Clairly · Practice</span>
+    </div>
+    <span class="badge invisible-badge">hidden from screenshare</span>
+  </div>
+
+  <div class="modes">
+    <button class="mode-tab active" data-mode="practice" id="tabPractice">Practice</button>
+    <button class="mode-tab" data-mode="live" id="tabLive">Live meeting</button>
+  </div>
+
+  <div class="controls" id="practiceCtrl">
+    <button id="startBtn" class="primary">Start practice</button>
+    <button id="resetBtn">Reset</button>
+  </div>
+
+  <div class="controls" id="liveCtrl" style="display:none">
+    <button id="pickScreenBtn" class="primary">Pick screen</button>
+    <button id="liveToggleBtn" disabled>Watch</button>
+  </div>
+
+  <div class="preview-wrap" id="previewWrap" style="display:none">
+    <video id="screenPreview" autoplay muted playsinline></video>
+    <canvas id="frameSampler" hidden></canvas>
+  </div>
+
+  <div class="meter"><div id="level"></div></div>
+
+  <div class="body">
+    <div class="stats">
+      <div class="stat" id="statWpm"><div class="label">WPM</div><div class="value">—</div></div>
+      <div class="stat" id="statFiller"><div class="label">Fillers</div><div class="value">0</div></div>
+      <div class="stat" id="statTime"><div class="label">Time</div><div class="value">0:00</div></div>
+    </div>
+
+    <div id="feedback">
+      <div class="card">
+        <div class="head"><strong>Ready when you are</strong><span class="tag">setup</span></div>
+        <p class="muted">Click <strong>Start practice</strong>, share your slides in Google Meet, and start presenting. This window stays visible to you but is invisible in the shared screen. Coaching cards appear here as you talk.</p>
+      </div>
+    </div>
+
+    <div class="transcript" id="transcript">Transcript will appear here as you speak…</div>
+  </div>
+
+  <div class="footer">⌘+Q to quit · drag header to move</div>
+
+<script>
+const BACKEND = "http://127.0.0.1:5173";
+const CHUNK_MS = 2500;
+const COACH_INTERVAL_MS = 12000;
+const FILLERS = ["um","uh","like","you know","basically","literally","actually","kinda","sort of","i mean","right","so yeah"];
+
+const els = {
+  startBtn: document.getElementById("startBtn"),
+  resetBtn: document.getElementById("resetBtn"),
+  level: document.getElementById("level"),
+  brand: document.getElementById("brand"),
+  feedback: document.getElementById("feedback"),
+  transcript: document.getElementById("transcript"),
+  statWpm: document.getElementById("statWpm"),
+  statFiller: document.getElementById("statFiller"),
+  statTime: document.getElementById("statTime"),
+  tabPractice: document.getElementById("tabPractice"),
+  tabLive: document.getElementById("tabLive"),
+  practiceCtrl: document.getElementById("practiceCtrl"),
+  liveCtrl: document.getElementById("liveCtrl"),
+  pickScreenBtn: document.getElementById("pickScreenBtn"),
+  liveToggleBtn: document.getElementById("liveToggleBtn"),
+  previewWrap: document.getElementById("previewWrap"),
+  screenPreview: document.getElementById("screenPreview"),
+  frameSampler: document.getElementById("frameSampler")
+};
+
+const state = {
+  recording: false,
+  recorder: null,
+  stream: null,
+  audioCtx: null,
+  analyser: null,
+  meterTimer: null,
+  startedAt: 0,
+  fullTranscript: "",
+  recentText: "",
+  fillerCount: 0,
+  lastCoachAt: 0,
+  coachTimer: null,
+  ticker: null,
+  windowChunks: []
+};
+
+function setStat(el, value, level) {
+  el.querySelector(".value").textContent = value;
+  el.classList.remove("good","warn","bad");
+  if (level) el.classList.add(level);
+}
+
+function blobToDataUrl(blob) {
+  return new Promise((resolve, reject) => {
+    const r = new FileReader();
+    r.onload = () => resolve(r.result);
+    r.onerror = () => reject(r.error);
+    r.readAsDataURL(blob);
+  });
+}
+
+function fmtTime(ms) {
+  const s = Math.floor(ms / 1000);
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+}
+
+function countFillers(text) {
+  const lower = " " + text.toLowerCase() + " ";
+  let n = 0;
+  for (const f of FILLERS) {
+    const re = new RegExp(`\\b${f}\\b`, "g");
+    const m = lower.match(re);
+    if (m) n += m.length;
+  }
+  return n;
+}
+
+function escapeHtml(s = "") {
+  return String(s).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;");
+}
+
+function renderEvidence(ev) {
+  if (!ev) return "";
+  const sources = (ev.results || [])
+    .map((r) => `
+      <a class="ev-source" href="${escapeHtml(r.url)}" target="_blank" rel="noreferrer">
+        <strong>${escapeHtml(r.title)}</strong>
+        ${escapeHtml(r.content || "")}
+      </a>`)
+    .join("");
+  return `
+    <div class="evidence">
+      <div class="ev-head">Live evidence · Tavily</div>
+      ${ev.answer ? `<div class="ev-answer">${escapeHtml(ev.answer)}</div>` : ""}
+      ${sources}
+    </div>`;
+}
+
+function pushCard({ headline, body, tone = "ok", evidence = null }) {
+  const tag = tone === "bad" ? "fix now" : tone === "warn" ? "tighten" : "good";
+  const tagCls = tone === "bad" ? "bad" : tone === "warn" ? "warn" : "";
+  const card = document.createElement("div");
+  card.className = "card";
+  card.innerHTML = `
+    <div class="head"><strong>${escapeHtml(headline)}</strong><span class="tag ${tagCls}">${tag}</span></div>
+    <p>${escapeHtml(body)}</p>
+    ${renderEvidence(evidence)}
+  `;
+  els.feedback.prepend(card);
+  // cap to 5 cards
+  while (els.feedback.children.length > 5) els.feedback.removeChild(els.feedback.lastChild);
+}
+
+function startMeter() {
+  try {
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    state.audioCtx = new Ctx();
+    const src = state.audioCtx.createMediaStreamSource(state.stream);
+    state.analyser = state.audioCtx.createAnalyser();
+    state.analyser.fftSize = 512;
+    src.connect(state.analyser);
+    const samples = new Uint8Array(state.analyser.fftSize);
+    state.meterTimer = setInterval(() => {
+      state.analyser.getByteTimeDomainData(samples);
+      let sum = 0;
+      for (const s of samples) {
+        const v = (s - 128) / 128;
+        sum += v * v;
+      }
+      const rms = Math.sqrt(sum / samples.length);
+      els.level.style.width = `${Math.min(100, Math.round(rms * 280))}%`;
+    }, 100);
+  } catch {}
+}
+
+function stopMeter() {
+  clearInterval(state.meterTimer);
+  state.meterTimer = null;
+  if (state.audioCtx) { state.audioCtx.close().catch(() => {}); state.audioCtx = null; }
+  els.level.style.width = "0%";
+}
+
+async function transcribeWindow() {
+  if (!state.windowChunks.length) return;
+  const blob = new Blob(state.windowChunks, { type: state.windowChunks[0].type || "audio/webm" });
+  state.windowChunks = [];
+  if (!blob.size) return;
+
+  try {
+    const audio = await blobToDataUrl(blob);
+    const res = await fetch(`${BACKEND}/api/transcribe`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ audio, mimeType: blob.type })
+    });
+    const data = await res.json();
+    const text = (data.text || "").trim();
+    if (!text) return;
+    state.fullTranscript = (state.fullTranscript + " " + text).slice(-4000);
+    state.recentText = (state.recentText + " " + text).slice(-1500);
+    els.transcript.textContent = state.fullTranscript || "—";
+    els.transcript.scrollTop = els.transcript.scrollHeight;
+    state.fillerCount = countFillers(state.fullTranscript);
+    setStat(els.statFiller, state.fillerCount, state.fillerCount > 8 ? "bad" : state.fillerCount > 3 ? "warn" : "good");
+    const minutes = (Date.now() - state.startedAt) / 60000;
+    if (minutes > 0.15) {
+      const wpm = Math.round(state.fullTranscript.split(/\s+/).filter(Boolean).length / minutes);
+      setStat(els.statWpm, wpm, wpm > 180 ? "warn" : wpm < 110 ? "warn" : "good");
+    }
+  } catch (e) {
+    // silent — transcription is best-effort
+  }
+}
+
+async function coachNow() {
+  if (!state.recentText.trim()) return;
+  state.lastCoachAt = Date.now();
+  try {
+    const res = await fetch(`${BACKEND}/api/coach/practice`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        recentTranscript: state.recentText,
+        fullTranscript: state.fullTranscript,
+        elapsedMs: Date.now() - state.startedAt,
+        fillerCount: state.fillerCount
+      })
+    });
+    const data = await res.json();
+    state.recentText = ""; // reset window after coach pass
+    if (Array.isArray(data.cards)) {
+      for (const card of data.cards.slice(0, 2)) {
+        pushCard({
+          headline: card.headline || "Note",
+          body: card.body || "",
+          tone: card.tone || "ok",
+          evidence: card.evidence || null
+        });
+      }
+    }
+  } catch (e) {}
+}
+
+async function start() {
+  if (state.recording) return;
+  try {
+    state.stream = await navigator.mediaDevices.getUserMedia({
+      audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }
+    });
+  } catch (e) {
+    pushCard({ headline: "Mic blocked", body: "Allow microphone access in System Settings → Privacy → Microphone for this app.", tone: "bad" });
+    return;
+  }
+
+  startMeter();
+  const mime = MediaRecorder.isTypeSupported("audio/webm;codecs=opus") ? "audio/webm;codecs=opus" : "audio/webm";
+  const recorder = new MediaRecorder(state.stream, { mimeType: mime });
+  state.recorder = recorder;
+  state.recording = true;
+  state.startedAt = Date.now();
+  state.fullTranscript = "";
+  state.recentText = "";
+  state.fillerCount = 0;
+  state.windowChunks = [];
+  els.transcript.textContent = "Listening…";
+  els.startBtn.textContent = "Stop";
+  els.startBtn.classList.remove("primary");
+  els.startBtn.classList.add("danger");
+  els.brand.classList.add("live");
+
+  recorder.addEventListener("dataavailable", (ev) => {
+    if (ev.data?.size) state.windowChunks.push(ev.data);
+  });
+  recorder.start(CHUNK_MS);
+
+  // every chunk: transcribe (cheap), every COACH_INTERVAL: coach (LLM)
+  state.coachTimer = setInterval(async () => {
+    await transcribeWindow();
+    if (Date.now() - state.lastCoachAt >= COACH_INTERVAL_MS) {
+      coachNow();
+    }
+  }, CHUNK_MS);
+
+  state.ticker = setInterval(() => {
+    setStat(els.statTime, fmtTime(Date.now() - state.startedAt));
+  }, 500);
+
+  pushCard({
+    headline: "You're live",
+    body: "Talking through your slides? I'll surface pacing, filler words, and clarity coaching every ~12s.",
+    tone: "ok"
+  });
+}
+
+function stop() {
+  if (!state.recording) return;
+  state.recording = false;
+  clearInterval(state.coachTimer);
+  clearInterval(state.ticker);
+  if (state.recorder && state.recorder.state !== "inactive") state.recorder.stop();
+  if (state.stream) state.stream.getTracks().forEach((t) => t.stop());
+  state.recorder = null;
+  state.stream = null;
+  stopMeter();
+  els.startBtn.textContent = "Start practice";
+  els.startBtn.classList.add("primary");
+  els.startBtn.classList.remove("danger");
+  els.brand.classList.remove("live");
+  // final coach pass
+  setTimeout(() => { transcribeWindow().then(coachNow); }, 400);
+}
+
+function reset() {
+  if (state.recording) stop();
+  state.fullTranscript = "";
+  state.recentText = "";
+  state.fillerCount = 0;
+  els.transcript.textContent = "Transcript will appear here as you speak…";
+  setStat(els.statWpm, "—");
+  setStat(els.statFiller, 0);
+  setStat(els.statTime, "0:00");
+  els.feedback.innerHTML = `
+    <div class="card">
+      <div class="head"><strong>Ready when you are</strong><span class="tag">setup</span></div>
+      <p class="muted">Click <strong>Start practice</strong> and start presenting.</p>
+    </div>`;
+}
+
+els.startBtn.addEventListener("click", () => state.recording ? stop() : start());
+els.resetBtn.addEventListener("click", reset);
+
+// ─── LIVE MEETING MODE ───────────────────────────────────────────
+const LIVE_ANALYZE_MS = 14000;
+
+const live = {
+  mode: "practice",
+  stream: null,
+  analyzeTimer: null,
+  watching: false,
+  insights: [],
+  meetingGoal: "Live meeting observed by Clairly. Read audience signals, fact-check claims, and surface follow-up actions for the user (manager / CEO perspective)."
+};
+
+function setMode(mode) {
+  if (mode === live.mode) return;
+  if (state.recording) stop();
+  if (live.watching) stopLive();
+  live.mode = mode;
+  els.tabPractice.classList.toggle("active", mode === "practice");
+  els.tabLive.classList.toggle("active", mode === "live");
+  els.practiceCtrl.style.display = mode === "practice" ? "flex" : "none";
+  els.liveCtrl.style.display = mode === "live" ? "flex" : "none";
+  els.previewWrap.style.display = mode === "live" && live.stream ? "block" : "none";
+  reset();
+  if (mode === "live") {
+    pushCard({
+      headline: "Live mode armed",
+      body: "Pick the screen to watch (a Zoom / Meet / Teams window or your full display). I'll analyze frames every ~14s, read audience signals, fact-check claims with Tavily, and feed you mic-coach in parallel.",
+      tone: "ok"
+    });
+  }
+}
+
+async function pickScreen() {
+  try {
+    live.stream = await navigator.mediaDevices.getDisplayMedia({
+      video: { frameRate: 4 },
+      audio: false
+    });
+    els.screenPreview.srcObject = live.stream;
+    els.previewWrap.style.display = "block";
+    els.liveToggleBtn.disabled = false;
+    els.pickScreenBtn.textContent = "Change";
+    live.stream.getVideoTracks()[0].addEventListener("ended", () => {
+      stopLive();
+      live.stream = null;
+      els.previewWrap.style.display = "none";
+      els.liveToggleBtn.disabled = true;
+      els.pickScreenBtn.textContent = "Pick screen";
+    });
+  } catch (err) {
+    pushCard({ headline: "Screen pick cancelled", body: err.message || "No source selected.", tone: "warn" });
+  }
+}
+
+function captureLiveFrame() {
+  const v = els.screenPreview;
+  if (!v.videoWidth) return "";
+  const w = 960;
+  const h = Math.round(w * (v.videoHeight / v.videoWidth));
+  els.frameSampler.width = w;
+  els.frameSampler.height = Math.min(h, 720);
+  const ctx = els.frameSampler.getContext("2d");
+  ctx.drawImage(v, 0, 0, els.frameSampler.width, els.frameSampler.height);
+  return els.frameSampler.toDataURL("image/jpeg", 0.7);
+}
+
+async function analyzeLive() {
+  const image = captureLiveFrame();
+  if (!image) return;
+  try {
+    const insight = await fetch(`${BACKEND}/api/analyze`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        meetingGoal: live.meetingGoal,
+        slideNotes: "Manager / CEO observation mode. Surface audience read, fact-checks, missed follow-ups, and decisions to make.",
+        transcript: state.fullTranscript || "",
+        recentTranscript: state.recentText || "",
+        image,
+        previousInsights: live.insights.slice(0, 3).map((i) => ({
+          summary: i.summary, cue: i.cue, needsTavily: i.needsTavily
+        }))
+      })
+    }).then((r) => r.json());
+
+    live.insights.unshift(insight);
+    live.insights = live.insights.slice(0, 8);
+
+    const tone = insight.urgency === "high" ? "bad" : insight.urgency === "medium" ? "warn" : "ok";
+    let evidence = null;
+    if (insight.needsTavily && insight.tavilyQuery) {
+      try {
+        const ev = await fetch(`${BACKEND}/api/tavily`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ query: insight.tavilyQuery })
+        }).then((r) => r.json());
+        evidence = {
+          status: ev.status,
+          answer: ev.answer || "",
+          results: (ev.results || []).slice(0, 2).map((r) => ({
+            title: r.title || r.url,
+            url: r.url,
+            content: (r.content || "").slice(0, 240)
+          }))
+        };
+      } catch {}
+    }
+
+    pushCard({
+      headline: insight.cue || "Observation",
+      body: [insight.summary, insight.talkTrack].filter(Boolean).join(" — "),
+      tone,
+      evidence
+    });
+  } catch (err) {
+    // silent
+  }
+}
+
+function startLive() {
+  if (!live.stream) return;
+  live.watching = true;
+  els.liveToggleBtn.textContent = "Stop watching";
+  els.liveToggleBtn.classList.add("danger");
+  els.liveToggleBtn.classList.remove("primary");
+  els.brand.classList.add("live");
+  // also start mic so transcript informs the analysis
+  if (!state.recording) start().catch(() => {});
+  analyzeLive();
+  live.analyzeTimer = setInterval(analyzeLive, LIVE_ANALYZE_MS);
+}
+
+function stopLive() {
+  live.watching = false;
+  clearInterval(live.analyzeTimer);
+  live.analyzeTimer = null;
+  els.liveToggleBtn.textContent = "Watch";
+  els.liveToggleBtn.classList.remove("danger");
+  els.liveToggleBtn.classList.add("primary");
+  if (state.recording) stop();
+  els.brand.classList.remove("live");
+}
+
+els.tabPractice.addEventListener("click", () => setMode("practice"));
+els.tabLive.addEventListener("click", () => setMode("live"));
+els.pickScreenBtn.addEventListener("click", pickScreen);
+els.liveToggleBtn.addEventListener("click", () => live.watching ? stopLive() : startLive());
+</script>
+</body>
+</html>

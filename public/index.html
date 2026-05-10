@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Clairly</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <main class="app">
+      <aside class="sidebar">
+        <div class="brand">
+          <div class="brand-mark">C</div>
+          <div>
+            <strong>Clairly</strong>
+            <span>Meeting intelligence</span>
+          </div>
+        </div>
+
+        <nav class="nav" aria-label="Workspace">
+          <button class="nav-item active" data-view="briefing" type="button">Briefing</button>
+          <button class="nav-item" data-view="live" type="button">Live monitor</button>
+          <button class="nav-item" data-view="library" type="button">Meeting library</button>
+          <button class="nav-item" data-view="settings" type="button">Settings</button>
+        </nav>
+
+        <div class="sidebar-card">
+          <span class="label">System</span>
+          <strong id="systemStatus">Checking...</strong>
+        </div>
+      </aside>
+
+      <section class="workspace">
+        <header class="workspace-header">
+          <div>
+            <span class="label">Private AI coach</span>
+            <h1>Prepare the room before you enter it.</h1>
+          </div>
+          <button class="primary" id="prepareBtn" type="button">Generate briefing</button>
+        </header>
+
+        <section class="view active" id="briefingView">
+          <div class="grid two">
+            <section class="panel">
+              <div class="panel-head">
+                <div>
+                  <span class="label">Upcoming meeting</span>
+                  <h2>Deal briefing</h2>
+                </div>
+                <button id="saveMeetingBtn" type="button">Save</button>
+              </div>
+
+              <div class="form-grid">
+                <label>
+                  <span>Meeting title</span>
+                  <input id="meetingTitle" value="Acme ROI walkthrough" />
+                </label>
+                <label>
+                  <span>Audience</span>
+                  <input id="audience" value="VP Support, RevOps lead, Customer Success" />
+                </label>
+                <label>
+                  <span>Slide deck</span>
+                  <select id="slideDeck"></select>
+                </label>
+                <label>
+                  <span>Use case</span>
+                  <input id="useCase" value="Product marketing meeting for launch messaging and positioning feedback" />
+                </label>
+                <label class="wide">
+                  <span>Goal</span>
+                  <input id="meetingGoal" value="Show ROI for the customer support automation platform" />
+                </label>
+                <label class="wide">
+                  <span>Current narrative</span>
+                  <textarea id="slideNotes" rows="4">ROI, manual handoffs, customer response time, and why the current support workflow creates revenue risk.</textarea>
+                </label>
+              </div>
+            </section>
+
+            <section class="panel accent-panel">
+              <div class="panel-head">
+                <div>
+                  <span class="label">AI briefing</span>
+                  <h2>Prepared guidance</h2>
+                </div>
+                <span class="pill" id="briefingMode">Ready</span>
+              </div>
+              <div id="prepCard" class="briefing-empty">
+                <strong>No briefing generated yet</strong>
+                <span>Describe the use case and deck, then generate a briefing.</span>
+              </div>
+            </section>
+          </div>
+
+          <div class="grid lower-grid">
+            <section class="panel">
+              <div class="panel-head">
+                <div>
+                  <span class="label">Slides</span>
+                  <h2>Deck library</h2>
+                </div>
+                <button id="uploadDeckBtn" type="button">Upload deck</button>
+              </div>
+              <div class="upload-row">
+                <input id="deckFile" type="file" accept=".pdf,.ppt,.pptx,image/png,image/jpeg" />
+                <input id="deckName" placeholder="Q3 support ROI deck" />
+              </div>
+              <textarea id="deckNotes" rows="3" placeholder="Key slide notes, talk track, concerns, or version details."></textarea>
+              <div class="deck-list" id="deckList"></div>
+            </section>
+          </div>
+        </section>
+
+        <section class="view" id="liveView">
+          <div class="grid live-grid">
+            <section class="panel">
+              <div class="panel-head">
+                <div>
+                  <span class="label">Live monitor</span>
+                  <h2>Screen and notes</h2>
+                </div>
+                <div class="button-row">
+                  <button class="primary" id="captureBtn" type="button">Share source</button>
+                  <button id="analyzeBtn" type="button">Analyze</button>
+                  <button id="autoBtn" type="button" aria-pressed="false">Auto off</button>
+                  <button id="listenBtn" type="button" aria-pressed="false">Notes off</button>
+                </div>
+              </div>
+              <p class="session-note" id="sessionStatus">No shared dashboard session yet.</p>
+              <div class="preview">
+                <video id="preview" autoplay muted playsinline></video>
+                <div id="emptyPreview" class="empty-preview">
+                  <strong>No source selected</strong>
+                  <span>Use the extension coach window during real calls.</span>
+                </div>
+              </div>
+              <label class="notes-box">
+                <span>Transcript and notes</span>
+                <textarea id="transcript" rows="5" placeholder="Paste transcript snippets, objections, or meeting notes."></textarea>
+              </label>
+            </section>
+
+            <aside class="panel">
+              <div class="panel-head">
+                <div>
+                  <span class="label">Coach</span>
+                  <h2>Next move</h2>
+                </div>
+                <button id="clearBtn" type="button">Clear</button>
+              </div>
+              <div id="currentInsight" class="coach-card">
+                <span class="muted">Waiting for analysis.</span>
+              </div>
+              <div class="panel-head subhead">
+                <h3>Evidence</h3>
+                <button id="searchBtn" type="button">Search</button>
+              </div>
+              <div id="evidenceCard" class="evidence-card">
+                <span class="muted">Source-backed evidence appears here.</span>
+              </div>
+              <div class="panel-head subhead">
+                <h3>Timeline</h3>
+              </div>
+              <div id="timeline" class="timeline"></div>
+            </aside>
+          </div>
+        </section>
+
+        <section class="view" id="libraryView">
+          <section class="panel">
+            <div class="panel-head">
+              <div>
+                <span class="label">Saved calls</span>
+                <h2>Meeting library</h2>
+              </div>
+              <button id="refreshMeetingsBtn" type="button">Refresh</button>
+            </div>
+            <div id="meetingLibrary" class="meeting-grid"></div>
+          </section>
+        </section>
+
+        <section class="view" id="settingsView">
+          <section class="panel settings-panel">
+            <span class="label">Configuration</span>
+            <h2>Local runtime</h2>
+            <div class="settings-grid">
+              <div>
+                <span>OpenAI</span>
+                <strong id="openaiStatus">Checking</strong>
+              </div>
+              <div>
+                <span>Tavily</span>
+                <strong id="tavilyStatus">Checking</strong>
+              </div>
+              <div>
+                <span>Model</span>
+                <strong id="modelStatus">Checking</strong>
+              </div>
+            </div>
+            <p class="muted">Keys are loaded locally from `.env`; this app does not ship them to a hosted server.</p>
+          </section>
+
+          <section class="panel settings-panel privacy-settings">
+            <span class="label">Presenter privacy</span>
+            <h2>Screen-share visibility</h2>
+            <div class="settings-grid">
+              <div>
+                <span>Share deck tab/window</span>
+                <strong>Coach stays private</strong>
+              </div>
+              <div>
+                <span>Share entire screen</span>
+                <strong>Coach may be visible</strong>
+              </div>
+              <div>
+                <span>Native overlay</span>
+                <strong>Planned</strong>
+              </div>
+            </div>
+            <p class="muted">The extension coach window is private only when it is outside the specific shared tab or window. A guaranteed screen-share-excluded overlay requires the native Mac app.</p>
+          </section>
+        </section>
+      </section>
+    </main>
+
+    <canvas id="sampler" width="960" height="540" hidden></canvas>
+    <script src="/app.js" type="module"></script>
+  </body>
+</html>

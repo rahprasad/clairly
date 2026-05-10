@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="stylesheet" href="monitor.css" />
+    <title>Clairly Coach</title>
+  </head>
+  <body>
+    <main class="shell">
+      <section class="monitor">
+        <header>
+          <div>
+            <p class="eyebrow">Clairly live</p>
+            <h1>Coach window</h1>
+          </div>
+          <div class="status" id="status">Backend not checked</div>
+        </header>
+
+        <div class="toolbar">
+          <button class="primary" id="attachDashboard" type="button">Attach dashboard</button>
+          <button class="primary" id="chooseSource" type="button">Source</button>
+          <button id="analyze" type="button">Analyze</button>
+          <button id="auto" type="button" aria-pressed="false">Auto off</button>
+          <button id="meetingAudio" type="button" aria-pressed="false">Audio off</button>
+          <button id="listen" type="button" aria-pressed="false">Mic notes off</button>
+          <button id="saveMeeting" type="button">Save</button>
+        </div>
+        <p class="session-note" id="sessionStatus">Not attached to a dashboard session.</p>
+        <p class="audio-hint" id="audioHint">Choose a source to see whether tab/window audio is available.</p>
+        <p class="privacy-note">Presenter-safe when you share a single tab or app window. Not private if you share your entire screen.</p>
+
+        <section class="diagnostics" aria-label="Caption diagnostics">
+          <div>
+            <span>Audio track</span>
+            <strong id="audioTrackStatus">No source</strong>
+          </div>
+          <div>
+            <span>Signal</span>
+            <strong id="audioSignalStatus">Idle</strong>
+          </div>
+          <div>
+            <span>Captioning</span>
+            <strong id="captionStatus">Waiting</strong>
+          </div>
+          <div class="meter">
+            <span id="audioLevelBar"></span>
+          </div>
+        </section>
+
+        <div class="fields">
+          <label>
+            <span>Goal</span>
+            <input id="meetingGoal" value="Show ROI for the customer support automation platform" />
+          </label>
+          <label>
+            <span>Slide / topic</span>
+            <input id="slideNotes" value="ROI, manual handoffs, and customer response time" />
+          </label>
+          <label class="wide">
+            <span>Notes</span>
+            <textarea id="transcript" rows="4" placeholder="Paste objection snippets or live notes here."></textarea>
+          </label>
+        </div>
+
+        <section class="stage">
+          <video id="preview" autoplay muted playsinline></video>
+          <div class="empty" id="empty">
+            <strong>No source selected</strong>
+            <span>Select a tab or window.</span>
+          </div>
+        </section>
+      </section>
+
+      <aside class="copilot">
+        <section class="privacy-card">
+          <p class="eyebrow">Visibility</p>
+          <strong>Keep Clairly off the shared surface</strong>
+          <p class="muted">Share only your deck tab/window in Zoom or Meet. Full-screen sharing can expose this coach window.</p>
+        </section>
+        <section>
+          <p class="eyebrow">Live captions</p>
+          <div class="card caption-card" id="captionFeed">
+            <p class="muted">Captions will appear here when source audio or mic notes are available.</p>
+          </div>
+        </section>
+
+        <section>
+          <p class="eyebrow">Next move</p>
+          <div class="card" id="insight">
+            <p class="muted">Waiting for the first signal.</p>
+          </div>
+        </section>
+
+        <section>
+          <div class="section-title">
+            <p class="eyebrow">Evidence</p>
+            <button id="search" type="button">Search</button>
+          </div>
+          <div class="card" id="evidence">
+            <p class="muted">Tavily-backed support appears here when the cue asks for proof.</p>
+          </div>
+        </section>
+
+        <section>
+          <p class="eyebrow">Smart notes</p>
+          <div class="card" id="smartNotes">
+            <p class="muted">Audio notes will summarize the active section here after enough speech is captured.</p>
+          </div>
+        </section>
+
+        <section>
+          <p class="eyebrow">Timeline</p>
+          <div class="timeline" id="timeline"></div>
+        </section>
+      </aside>
+    </main>
+    <canvas id="sampler" width="960" height="540" hidden></canvas>
+    <script src="monitor.js" type="module"></script>
+  </body>
+</html>

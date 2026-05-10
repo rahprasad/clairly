@@ -1,0 +1,32 @@
+# Secrets — NEVER COMMIT
+.env
+.env.local
+.env.*.local
+
+# Local data (saved meetings, uploaded slide decks, transcripts)
+data/
+
+# Dependencies
+node_modules/
+
+# Electron build output
+dist/
+out/
+*.dmg
+*.zip
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Editor / tooling local state
+.claude/
+.vscode/
+.idea/
+*.swp

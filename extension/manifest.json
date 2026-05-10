@@ -1,0 +1,12 @@
+{
+  "manifest_version": 3,
+  "name": "Clairly",
+  "version": "0.1.0",
+  "description": "Private live coaching for customer meetings.",
+  "action": {
+    "default_title": "Customer Signal Copilot",
+    "default_popup": "popup.html"
+  },
+  "permissions": ["tabs", "windows"],
+  "host_permissions": ["http://127.0.0.1:5173/*", "http://localhost:5173/*"]
+}
