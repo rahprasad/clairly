@@ -1,6 +1,8 @@
 # Clairly
 
-A local meeting companion that watches a user-selected tab/window, analyzes the current visual context plus meeting notes, and suggests next-best customer-facing actions. When useful, it calls Tavily for source-backed evidence.
+**A screenshare-invisible AI meeting coach.** Clairly watches a user-selected tab/window, analyzes the current visual context plus meeting notes, and suggests next-best customer-facing actions in real time. When useful, it calls Tavily for source-backed evidence.
+
+**Tech:** Node 20 · Electron · Chrome extension (MV3) · OpenAI (vision + transcription) · Tavily search — everything runs against a local backend; nothing leaves your machine except the model API calls.
 
 ## Electron Desktop App (Practice + Live modes)
 
